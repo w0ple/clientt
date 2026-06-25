@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ibassistant CRM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#F0F2F5;min-height:100vh}
+input,select,button,textarea{font-family:inherit}
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;background:linear-gradient(135deg,#0D1B2A,#1B2A47);display:flex;align-items:center;justify-content:center;z-index:9999}
+.lcard{background:#fff;border-radius:20px;padding:40px 36px;width:360px;max-width:92%;box-shadow:0 24px 80px rgba(0,0,0,.35);text-align:center}
+.l-ico{font-size:44px;color:#E65100;display:block;margin-bottom:8px}
+.l-ttl{font-size:22px;font-weight:700;color:#0D1B2A;margin-bottom:4px}
+.l-sub{font-size:12px;color:#9CA3AF;margin-bottom:26px}
+.l-lbl{display:block;text-align:left;font-size:11px;font-weight:600;color:#374151;margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px}
+.pw{position:relative;margin-bottom:5px}
+.pi{width:100%;padding:12px 42px 12px 13px;border:1.5px solid #E5E7EB;border-radius:10px;font-size:14px;outline:none;transition:border .2s;letter-spacing:2px;font-family:Consolas,monospace;color:#111}
+.pi:focus{border-color:#E65100;box-shadow:0 0 0 3px rgba(230,81,0,.1)}
+.pi.er{border-color:#EF4444;animation:sh .35s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+.ey{position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:17px}
+.em{font-size:12px;color:#EF4444;margin-bottom:13px;min-height:17px;text-align:left}
+.lb{width:100%;padding:12px;background:#E65100;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s}
+.lb:hover{background:#C84B00}
+.lf{margin-top:14px;font-size:11px;color:#D1D5DB}
+/* ADMIN LAYOUT */
+#adminApp{display:none}
+.adm{display:flex;min-height:100vh}
+.sb{width:220px;flex-shrink:0;background:linear-gradient(180deg,#0D1B2A,#1B2A47);display:flex;flex-direction:column}
+.sb-logo{padding:20px 16px 16px;display:flex;align-items:center;gap:9px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-lo-i{color:#E65100;font-size:23px}
+.sb-lo-n{color:#fff;font-weight:700;font-size:14px}
+.sb-nav{flex:1;padding:12px 8px}
+.sb-sec{font-size:10px;font-weight:600;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.6px;padding:10px 11px 4px}
+.sbi{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;cursor:pointer;color:rgba(255,255,255,.5);font-size:12.5px;font-weight:500;transition:all .15s;margin-bottom:2px;border:none;background:transparent;width:100%;text-align:left}
+.sbi:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.85)}
+.sbi.act{background:rgba(230,81,0,.18);color:#FF8C5A;border-left:3px solid #E65100;padding-left:8px}
+.sbi i{font-size:17px}
+.sb-foot{padding:12px 14px;border-top:1px solid rgba(255,255,255,.08)}
+.sb-usr{display:flex;align-items:center;gap:9px}
+.sb-av{width:32px;height:32px;border-radius:50%;background:#E65100;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex-shrink:0}
+.sb-un{font-size:12px;color:rgba(255,255,255,.7);font-weight:500}
+.sb-ur{font-size:10px;color:rgba(255,255,255,.3)}
+.sb-out{margin-left:auto;background:transparent;border:none;cursor:pointer;color:rgba(255,255,255,.3);font-size:16px;padding:3px}
+.sb-out:hover{color:rgba(255,255,255,.8)}
+.adm-main{flex:1;overflow:auto;background:#F0F2F5;display:flex;flex-direction:column}
+.adm-hdr{background:#fff;border-bottom:1px solid #E8EDF2;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.adm-ht{font-size:16px;font-weight:600;color:#111}
+.adm-hs{font-size:12px;color:#9CA3AF;margin-top:2px}
+.save-btn{background:linear-gradient(135deg,#1B5E20,#2E7D32);color:#fff;border:none;border-radius:9px;padding:9px 16px;cursor:pointer;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;transition:opacity .15s}
+.save-btn:hover{opacity:.85}
+.pg{padding:20px 22px;flex:1}
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+.sc{background:#fff;border-radius:12px;padding:16px 18px;border:1px solid #E8EDF2}
+.sc-n{font-size:26px;font-weight:700;line-height:1}
+.sc-l{font-size:12px;color:#6B7280;margin-top:4px}
+.sc-i{float:right;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+/* TABLE */
+.card{background:#fff;border-radius:12px;border:1px solid #E8EDF2;overflow:hidden}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+thead tr{background:#F7F8FA}
+th{padding:10px 11px;text-align:left;font-size:11px;font-weight:600;color:#6B7280;border-bottom:1px solid #E8EDF2;text-transform:uppercase;letter-spacing:.3px}
+tbody tr{border-bottom:1px solid #F3F4F6;transition:background .1s}
+tbody tr:hover td{background:#EFF6FF}
+tbody tr:last-child{border-bottom:none}
+td{padding:10px 11px;font-size:13px;color:#1F2937;vertical-align:middle}
+.cn{font-weight:600;font-size:13px}
+.mn{font-size:12px;color:#374151}
+.mp{font-size:11px;color:#9CA3AF;font-family:Consolas,monospace;margin-top:1px}
+.sb2{display:inline-block;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;color:#fff}
+.si{background:#E65100}.sr2{background:#1565C0}
+.son{background:#DCFCE7;color:#166534;display:inline-block;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600}
+.sof{background:#FEE2E2;color:#991B1B;display:inline-block;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600}
+.abt{display:flex;gap:5px}
+/* BUTTONS */
+.btn{border:none;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn-p{background:#E65100;color:#fff}
+.btn-s{background:#fff;color:#374151;border:1px solid #D1D5DB}
+.btn-d{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA}
+.btn-xs{padding:5px 9px;font-size:12px}
+.tbar{display:flex;align-items:center;gap:9px;margin-bottom:13px;flex-wrap:wrap}
+.sw2{position:relative}
+.sw2 i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9CA3AF;font-size:15px}
+.si2{padding:8px 11px 8px 33px;border:1px solid #E2E8F0;border-radius:9px;font-size:13px;background:#fff;outline:none;width:200px}
+.si2:focus{border-color:#E65100}
+.fb{border:1px solid #D1D5DB;background:#fff;border-radius:7px;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:500;color:#374151;transition:all .15s}
+.fb:hover{border-color:#9CA3AF}
+.fb.fa{background:#111;color:#fff;border-color:#111}
+.fb.fi{background:#E65100;color:#fff;border-color:#E65100}
+.fb.fr{background:#1565C0;color:#fff;border-color:#1565C0}
+/* PROGRESS */
+.pr{margin-bottom:11px}
+.pl{display:flex;justify-content:space-between;font-size:12px;color:#374151;margin-bottom:4px;font-weight:500}
+.pb{height:7px;background:#F0F2F5;border-radius:4px;overflow:hidden}
+.pf{height:100%;border-radius:4px}
+/* SETTINGS */
+.setc{background:#fff;border-radius:12px;border:1px solid #E8EDF2;padding:20px 22px;margin-bottom:14px;max-width:500px}
+.sett{font-size:14px;font-weight:600;color:#111;margin-bottom:3px;display:flex;align-items:center;gap:7px}
+.sets{font-size:12px;color:#9CA3AF;margin-bottom:16px}
+.fr{margin-bottom:12px}
+.fl{display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px}
+.fi3{width:100%;padding:9px 11px;border:1.5px solid #E5E7EB;border-radius:9px;font-size:13px;outline:none;transition:border .15s}
+.fi3:focus{border-color:#E65100}
+.fi3.pf2{letter-spacing:2px;font-family:Consolas,monospace}
+.iw{position:relative}
+.iw .ey{right:10px}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fsec{border-top:1px solid #F0F2F5;margin:14px 0;padding-top:14px}
+.fsect{font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.fsect::after{content:'';flex:1;height:1px;background:#F0F2F5}
+.tg{display:flex;border:1.5px solid #E5E7EB;border-radius:9px;overflow:hidden;margin-top:2px}
+.tgo{padding:8px 16px;cursor:pointer;font-size:12.5px;font-weight:500;color:#6B7280;background:#fff;border:none;transition:all .15s}
+.tgo.ti2{background:#E65100;color:#fff}
+.tgo.tr2{background:#1565C0;color:#fff}
+.tgo.ta{background:#166534;color:#fff}
+.tgo.tn{background:#991B1B;color:#fff}
+.al{padding:9px 13px;border-radius:8px;font-size:12px;font-weight:500;margin-bottom:11px;display:flex;align-items:center;gap:7px}
+.aok{background:#DCFCE7;color:#166534}
+.aer{background:#FEE2E2;color:#991B1B}
+/* MODAL */
+.mb{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:888;padding:16px}
+.mx{background:#fff;border-radius:17px;width:550px;max-width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.mx::-webkit-scrollbar{width:5px}
+.mx::-webkit-scrollbar-thumb{background:#D1D5DB;border-radius:3px}
+.mh{padding:18px 20px 14px;border-bottom:1px solid #F3F4F6;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:1}
+.mht{font-size:15px;font-weight:600;color:#111}
+.mc{background:#F3F4F6;border:none;border-radius:7px;width:30px;height:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#6B7280;font-size:17px}
+.mc:hover{background:#E5E7EB}
+.mb2{padding:16px 20px}
+.mf{padding:12px 20px;border-top:1px solid #F3F4F6;display:flex;justify-content:flex-end;gap:9px;position:sticky;bottom:0;background:#fff}
+/* CONFIRM */
+.cfb{background:#fff;border-radius:15px;width:360px;max-width:100%;padding:26px 22px;text-align:center}
+.cfi{font-size:38px;color:#EF4444;margin-bottom:10px}
+.cft{font-size:16px;font-weight:600;color:#111;margin-bottom:7px}
+.cfs{font-size:13px;color:#6B7280;margin-bottom:20px}
+.cfbt{display:flex;gap:9px;justify-content:center}
+/* USER VIEW */
+#userApp{display:none}
+.uw{max-width:1100px;margin:0 auto;padding:20px 14px}
+.uh{background:linear-gradient(135deg,#0D1B2A,#1B2A47);border-radius:13px;padding:15px 18px;margin-bottom:11px;color:#fff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.ub{display:flex;align-items:center;gap:8px}
+.ubo{color:#E65100;font-size:20px}
+.un2{font-weight:600;font-size:14px}
+.us2{opacity:.5;font-size:12px}
+.ust{display:flex;gap:18px}
+.usn{font-size:18px;font-weight:600}
+.usl{font-size:11px;opacity:.55}
+.uout{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:5px}
+.uout:hover{background:rgba(255,255,255,.18)}
+.tc{background:#fff;border-radius:13px;border:1px solid #E8EDF2;overflow:hidden}
+.bb{border:none;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:600;cursor:pointer;width:100%;transition:opacity .15s}
+.bb:hover{opacity:.83}
+.bii{background:#E65100;color:#fff}
+.bro{background:#1565C0;color:#fff}
+.bwk{background:#F3E5F5;color:#6A1B9A;border:1px solid #CE93D8}
+.bod{background:#E0F2F1;color:#00695C;border:1px solid #80CBC4}
+/* CRED MODAL */
+.co{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:999;padding:16px}
+.cb{background:#fff;border-radius:17px;overflow:hidden;width:360px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.ch{padding:15px 17px;display:flex;justify-content:space-between;align-items:flex-start}
+.cco{font-size:12px;opacity:.78;color:#fff;margin-bottom:2px}
+.ctt{font-size:14px;font-weight:600;color:#fff;display:flex;align-items:center;gap:6px}
+.cx{background:rgba(255,255,255,.2);border:none;border-radius:7px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff}
+.cx:hover{background:rgba(255,255,255,.3)}
+.cbd{padding:12px 15px}
+.fb2{background:#F8F9FB;border-radius:9px;padding:11px 13px;margin-bottom:9px}
+.fl2{font-size:11px;font-weight:600;color:#6B7280;margin-bottom:7px;text-transform:uppercase;letter-spacing:.4px}
+.fr3{display:flex;align-items:center;gap:7px}
+.fv{flex:1;font-family:Consolas,monospace;font-size:13px;color:#111;word-break:break-all}
+.fe{background:transparent;border:none;cursor:pointer;padding:3px;color:#9CA3AF;font-size:17px}
+.cpb{border:1px solid #E2E8F0;background:#fff;border-radius:6px;cursor:pointer;padding:4px 9px;display:flex;align-items:center;gap:4px;font-size:12px;color:#6B7280;white-space:nowrap;transition:all .15s}
+.cpb:hover{border-color:#9CA3AF}
+.cpb.ok{background:#DCFCE7;border-color:#86EFAC;color:#166534}
+.cft2{text-align:right;padding:0 15px 12px}
+.cl2{background:transparent;border:none;cursor:pointer;font-size:12px;color:#9CA3AF;padding:4px}
+.cl2:hover{color:#374151}
+.ov2g{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+</style>
+</head>
+<body>
+
+<!-- Embedded data — обновляется при скачивании файла -->
+<script id="__db__" type="application/json">[{"id": 1, "name": "Aitek", "mgr": "Балжан", "phone": "+77475263955", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "aitek", "p": "Iba2023@"}, "wk": {"l": "aitek", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 2, "name": "Amanat", "mgr": "Азиза", "phone": "+77017703135", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "amanat_kaskelen", "p": "Iba2023@"}, "wk": {"l": "amanat_kaskelen", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 3, "name": "Arai", "mgr": "Arai", "phone": "+77777128708", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "arai", "p": "Iba2023@"}, "wk": {"l": "arai", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 4, "name": "arg_clinic", "mgr": "Гузель", "phone": "+77077696679", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "arg_clinic", "p": "Iba2023@"}, "wk": {"l": "arg_clinic", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 5, "name": "asad_burger", "mgr": "Руслан Абликимович", "phone": "+77079380232", "sys": "Rosta", "lic": 5, "status": "Активен", "sw": {"l": "asad_burger", "p": "Iba2023@"}, "wk": {"l": "asad_burger", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 6, "name": "Aura", "mgr": "Аура", "phone": "+77086836367", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "aura", "p": "Iba2023@"}, "wk": {"l": "aura", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 7, "name": "Bar&Bai", "mgr": "Орынбасар", "phone": "+77025850582", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "barbai", "p": "Iba2023@"}, "wk": {"l": "barbai", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 8, "name": "Bazar", "mgr": "Тахир", "phone": "+77719414331", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "bazar", "p": "Iba2023@"}, "wk": {"l": "bazar", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 9, "name": "Central Beer Station", "mgr": "Александр", "phone": "+77780868080", "sys": "Rosta", "lic": 2, "status": "Активен", "sw": {"l": "beer_station", "p": "Iba2023@"}, "wk": {"l": "beer_station", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 10, "name": "Borzini", "mgr": "Имир", "phone": "+77085059009", "sys": "Rosta", "lic": 2, "status": "Активен", "sw": {"l": "borzini", "p": "Iba2023@"}, "wk": {"l": "borzini", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 11, "name": "Medina", "mgr": "Бусаков Ильзат", "phone": "+77005511005", "sys": "Rosta", "lic": 2, "status": "Активен", "sw": {"l": "cafe_medina", "p": "Iba2023@"}, "wk": {"l": "cafe_medina", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 12, "name": "caffee_zhanna", "mgr": "Жанна", "phone": "+77017575001", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "caffee_zhanna", "p": "Iba2023@"}, "wk": {"l": "caffee_zhanna", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 13, "name": "Цомянка", "mgr": "Дияр", "phone": "+77074090969", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "comyanka", "p": "Iba2023@"}, "wk": {"l": "comyanka", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 14, "name": "Дәмді life", "mgr": "Аймангуль", "phone": "+77014477791", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "damdylife", "p": "Iba2023@"}, "wk": {"l": "damdylife", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 15, "name": "dastur_11", "mgr": "Эльнара", "phone": "+77067422242", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "dastur_11", "p": "Iba2023@"}, "wk": {"l": "dastur_11", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 16, "name": "dayana_tattileri", "mgr": "Айман", "phone": "+77086377626", "sys": "Rosta", "lic": 9, "status": "Активен", "sw": {"l": "dayana_tattileri", "p": "Iba2023@"}, "wk": {"l": "dayana_tattileri", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 17, "name": "dd kitchen", "mgr": "Назарова Кулнара", "phone": "+77071316150", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "ddkitchen", "p": "Iba2023@"}, "wk": {"l": "ddkitchen", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 18, "name": "Dolan", "mgr": "Анвар", "phone": "+77786666627", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "dolan", "p": "Iba2023@"}, "wk": {"l": "dolan", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 19, "name": "Doner Na Lutfullina", "mgr": "Токтасын Олжас", "phone": "+77473819506", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "doner_lutfullina", "p": "Iba2023@"}, "wk": {"l": "doner_lutfullina", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 20, "name": "FoodExplorer", "mgr": "Стракатов А.А.", "phone": "+77011133600", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "foodexplorer", "p": "Iba2023@"}, "wk": {"l": "foodexplorer", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 21, "name": "Free", "mgr": "Мадина", "phone": "+77019988236", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "free", "p": "Iba2023@"}, "wk": {"l": "free", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 22, "name": "Gender party", "mgr": "Ерлан", "phone": "+77711437112", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "gender_party", "p": "Iba2023@"}, "wk": {"l": "gender_party", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 23, "name": "i.gornyi", "mgr": "Ибрахим", "phone": "+77019900999", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "gornyi", "p": "Iba2023@"}, "wk": {"l": "gornyi", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 24, "name": "granat", "mgr": "123", "phone": "+77078406035", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "granat", "p": "Iba2023@"}, "wk": {"l": "granat", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 25, "name": "Gulnur sweets", "mgr": "Gulnur", "phone": "+77470449416", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "gulnur_sweets_2", "p": "Iba2023@"}, "wk": {"l": "gulnur_sweets_2", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 26, "name": "AristocratHotel", "mgr": "Алибек", "phone": "+77012999972", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "hotel_aristocrat", "p": "Iba2023@"}, "wk": {"l": "hotel_aristocrat", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 27, "name": "Hozyayushka arlan", "mgr": "Шолпан", "phone": "+77777234153", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "hoz_arlan", "p": "Iba2023@"}, "wk": {"l": "hoz_arlan", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 28, "name": "Апельсин", "mgr": "Жанара", "phone": "+77001697372", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "iba_2023", "p": "Iba2023@"}, "wk": {"l": "iba_2023", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 29, "name": "Iftar Burger", "mgr": "Ибрахим", "phone": "+77089899538", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "iftar_burger", "p": "Iba2023@"}, "wk": {"l": "iftar_burger", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 30, "name": "IBA", "mgr": "Шеф", "phone": "+77760626272", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "ip_iba", "p": "Iba2023@"}, "wk": {"l": "ip_iba", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 31, "name": "IBA2", "mgr": "Эльзат", "phone": "+77773260205", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "ipiba2", "p": "Iba2023@"}, "wk": {"l": "ipiba2", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 32, "name": "KazahFilmCafe", "mgr": "Ильяс", "phone": "+77471068848", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "kazahfilmcafe", "p": "Iba2023@"}, "wk": {"l": "kazahfilmcafe", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 33, "name": "konigdoner", "mgr": "Рустам", "phone": "+77067115210", "sys": "Rosta", "lic": 2, "status": "Активен", "sw": {"l": "konig_doner", "p": "Iba2023@"}, "wk": {"l": "konig_doner", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 34, "name": "Лагман Town", "mgr": "Хаджаев Ильхам", "phone": "+77079935781", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "lagmantown", "p": "Iba2023@"}, "wk": {"l": "lagmantown", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 35, "name": "LiroTech", "mgr": "Роман", "phone": "+77071857858", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "lirotech", "p": "Iba2023@"}, "wk": {"l": "lirotech", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 36, "name": "maryam", "mgr": "Аркен", "phone": "+77021234505", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "maryam", "p": "Iba2023@"}, "wk": {"l": "maryam", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 37, "name": "Megaland kaskelen", "mgr": "Эльдар", "phone": "+77071040555", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "megaland", "p": "Iba2023@"}, "wk": {"l": "megaland", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 38, "name": "Myasye", "mgr": "Денис", "phone": "+77022149917", "sys": "Rosta", "lic": 2, "status": "Активен", "sw": {"l": "myasye", "p": "Iba2023@"}, "wk": {"l": "myasye", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 39, "name": "Nurzhan", "mgr": "Айгерим", "phone": "+77073317160", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "nurzhan_kendala", "p": "Iba2023@"}, "wk": {"l": "nurzhan_kendala", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 40, "name": "onemeat", "mgr": "Горный", "phone": "+77077475189", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "onemeat", "p": "Iba2023@"}, "wk": {"l": "onemeat", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 41, "name": "poseidon", "mgr": "Ержанов Толеген", "phone": "+77018828126", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "poseidon", "p": "Iba2023@"}, "wk": {"l": "poseidon", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 42, "name": "ravcoffee", "mgr": "Равиль", "phone": "+77070530006", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "ravcoffee", "p": "Iba2023@"}, "wk": {"l": "ravcoffee", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 43, "name": "Safa", "mgr": "Нурсултан", "phone": "+77066101010", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "safa", "p": "Iba2023@"}, "wk": {"l": "safa", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 44, "name": "SAFA tagamdar", "mgr": "Шалқаров Абай", "phone": "+77000338040", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "safa_tagamdar", "p": "Iba2023@"}, "wk": {"l": "safa_tagamdar", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 45, "name": "Sahra Coffee", "mgr": "Ибрахим", "phone": "+77479880102", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "sahra_coffee", "p": "Iba2023@"}, "wk": {"l": "sahra_coffee", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 46, "name": "Sufra", "mgr": "Азиз", "phone": "+77056666927", "sys": "Rosta", "lic": 2, "status": "Активен", "sw": {"l": "sufra", "p": "Iba2023@"}, "wk": {"l": "sufra", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 47, "name": "Takumi Sushi", "mgr": "Жусупов Тимур Рамазанович", "phone": "+77775937721", "sys": "Rosta", "lic": 2, "status": "Активен", "sw": {"l": "takumi_sushi", "p": "Iba2023@"}, "wk": {"l": "takumi_sushi", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 48, "name": "TAMISH", "mgr": "Tamish", "phone": "+77787773925", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "tamish", "p": "Iba2023@"}, "wk": {"l": "tamish", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 49, "name": "tantuni food", "mgr": "Расул", "phone": "+77089780205", "sys": "Rosta", "lic": 6, "status": "Активен", "sw": {"l": "tantuni_food", "p": "tantuni_food"}, "wk": {"l": "tantuni_food", "p": "tantuni_food"}, "ofd": {"i": "", "p": ""}}, {"id": 50, "name": "Tantuni koktal", "mgr": "Махпир", "phone": "+77777034333", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "tantuni_koktal", "p": "Iba2023@"}, "wk": {"l": "tantuni_koktal", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 51, "name": "TantuniKonaev", "mgr": "Raimzhan", "phone": "+77088619575", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "tantuni_konaev", "p": "Iba2023@"}, "wk": {"l": "tantuni_konaev", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 52, "name": "tantuni mix", "mgr": "Евгений", "phone": "+77052182757", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "tantuni_mix", "p": "Iba2023@"}, "wk": {"l": "tantuni_mix", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 53, "name": "tapioka", "mgr": "tapioka", "phone": "+77075211293", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "tapioka", "p": "Iba2023@"}, "wk": {"l": "tapioka", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 54, "name": "TEXAS BBQ", "mgr": "Камбаров Сержан", "phone": "+77025990404", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "texas_bbq", "p": "Iba2023@"}, "wk": {"l": "texas_bbq", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 55, "name": "Шашлычный Двор", "mgr": "Юлия", "phone": "+77788865493", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "ulya", "p": "Iba2023@"}, "wk": {"l": "ulya", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 56, "name": "XanFish", "mgr": "Жанболат", "phone": "+77072230077", "sys": "Rosta", "lic": 1, "status": "Активен", "sw": {"l": "xanfish", "p": "Iba2023@"}, "wk": {"l": "xanfish", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 57, "name": "yamal", "mgr": "yamal", "phone": "+77077117742", "sys": "Rosta", "lic": 1, "status": "Неактивен", "sw": {"l": "yamal12", "p": "Iba2023@"}, "wk": {"l": "yamal12", "p": "Iba2023@"}, "ofd": {"i": "", "p": ""}}, {"id": 58, "name": "Mangal Doner", "mgr": "", "phone": "", "sys": "iiko", "lic": 1, "status": "Активен", "sw": {"l": "mangal-doner-new-co.iiko.it", "p": "Iba2023@"}, "wk": {"l": "", "p": ""}, "ofd": {"i": "", "p": ""}}, {"id": 59, "name": "Megafish Gres", "mgr": "", "phone": "", "sys": "iiko", "lic": 1, "status": "Активен", "sw": {"l": "megafish-gres.iiko.it", "p": "Iba2023@"}, "wk": {"l": "", "p": ""}, "ofd": {"i": "", "p": ""}}, {"id": 60, "name": "Restobar Tanama", "mgr": "", "phone": "", "sys": "iiko", "lic": 1, "status": "Активен", "sw": {"l": "restobar-tanama.iiko.it", "p": "Iba2023@"}, "wk": {"l": "", "p": ""}, "ofd": {"i": "", "p": ""}}, {"id": 61, "name": "Bistro Piala", "mgr": "", "phone": "", "sys": "iiko", "lic": 1, "status": "Активен", "sw": {"l": "bistro-piala-co.iiko.it", "p": "Iba2023@"}, "wk": {"l": "", "p": ""}, "ofd": {"i": "", "p": ""}}, {"id": 62, "name": "Chicken Republic", "mgr": "", "phone": "", "sys": "iiko", "lic": 1, "status": "Активен", "sw": {"l": "chicken-republic-co.iiko.it", "p": "Iba2023@"}, "wk": {"l": "", "p": ""}, "ofd": {"i": "", "p": ""}}, {"id": 63, "name": "Heaven Lounge", "mgr": "", "phone": "", "sys": "iiko", "lic": 1, "status": "Активен", "sw": {"l": "heaven-lounge.iiko.it", "p": "Iba2023@"}, "wk": {"l": "", "p": ""}, "ofd": {"i": "", "p": ""}}, {"id": 64, "name": "Megafish Talgar", "mgr": "", "phone": "", "sys": "iiko", "lic": 1, "status": "Активен", "sw": {"l": "megafish-talgar.iiko.it", "p": "Iba2023@"}, "wk": {"l": "", "p": ""}, "ofd": {"i": "", "p": ""}}, {"id": 65, "name": "Megafish Aktau", "mgr": "", "phone": "", "sys": "iiko", "lic": 1, "status": "Активен", "sw": {"l": "megafish-aktau.iiko.it", "p": "Iba2023@"}, "wk": {"l": "", "p": ""}, "ofd": {"i": "", "p": ""}}]</script>
+<script id="__pw__" type="application/json">{"user": "iba2023@", "admin": "admin_iba2024@"}</script>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="lcard">
+    <i class="ti ti-bolt l-ico"></i>
+    <div class="l-ttl">ibassistant</div>
+    <div class="l-sub">CRM — введите пароль для входа</div>
+    <label class="l-lbl" for="pIn">Пароль</label>
+    <div class="pw">
+      <input class="pi" id="pIn" type="password" placeholder="Введите пароль..."
+             onkeydown="if(event.key==='Enter')doLogin()"
+             oninput="document.getElementById('lE').textContent='';this.classList.remove('er')"/>
+      <button class="ey" onclick="teye('pIn','lEy')" tabindex="-1"><i class="ti ti-eye" id="lEy"></i></button>
+    </div>
+    <div class="em" id="lE"></div>
+    <button class="lb" onclick="doLogin()">
+      <i class="ti ti-login" style="font-size:14px;vertical-align:-2px;margin-right:5px"></i>Войти
+    </button>
+    <div class="lf">ibassistant © 2024</div>
+  </div>
+</div>
+
+<!-- USER VIEW -->
+<div id="userApp">
+<div class="uw">
+  <div class="uh">
+    <div class="ub"><i class="ti ti-bolt ubo"></i><span class="un2">ibassistant</span><span style="opacity:.3;margin:0 4px">/</span><span class="us2">CRM — База клиентов</span></div>
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div class="ust">
+        <div style="text-align:center"><div class="usn" id="uT">—</div><div class="usl">Клиентов</div></div>
+        <div style="text-align:center"><div class="usn" style="color:#FFA726" id="uI">—</div><div class="usl">iiko</div></div>
+        <div style="text-align:center"><div class="usn" style="color:#42A5F5" id="uR">—</div><div class="usl">Rosta</div></div>
+      </div>
+      <button class="uout" onclick="logout()"><i class="ti ti-logout" style="font-size:13px"></i>Выйти</button>
+    </div>
+  </div>
+  <div style="display:flex;gap:7px;margin-bottom:11px;flex-wrap:wrap">
+    <div class="sw2" style="flex:1;min-width:160px"><i class="ti ti-search"></i><input class="si2" style="width:100%" id="uSr" placeholder="Поиск..." oninput="rut()"/></div>
+    <button class="fb fa" id="uf0" onclick="usf('all')">Все</button>
+    <button class="fb" id="uf1" onclick="usf('iiko')">iiko</button>
+    <button class="fb" id="uf2" onclick="usf('rosta')">Rosta</button>
+  </div>
+  <div class="tc">
+    <table>
+      <colgroup><col style="width:34px"><col style="width:21%"><col style="width:20%"><col style="width:72px"><col style="width:44px"><col style="width:86px"><col style="width:72px"><col style="width:82px"></colgroup>
+      <thead><tr><th>№</th><th>Клиент</th><th>Руководитель</th><th>ПО</th><th>Лиц.</th><th>Веб-касса</th><th>ОФД</th><th>Статус</th></tr></thead>
+      <tbody id="uTb"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+<!-- ADMIN -->
+<div id="adminApp">
+  <div class="adm">
+    <aside class="sb">
+      <div class="sb-logo"><i class="ti ti-bolt sb-lo-i"></i><span class="sb-lo-n">ibassistant</span></div>
+      <nav class="sb-nav">
+        <div class="sb-sec">Меню</div>
+        <button class="sbi act" id="n0" onclick="gp('overview')"><i class="ti ti-layout-dashboard"></i>Обзор</button>
+        <button class="sbi" id="n1" onclick="gp('clients')"><i class="ti ti-users"></i>Клиенты</button>
+        <div class="sb-sec">Система</div>
+        <button class="sbi" id="n2" onclick="gp('settings')"><i class="ti ti-settings"></i>Настройки</button>
+        <button class="sbi" onclick="goUV()"><i class="ti ti-eye"></i>Просмотр</button>
+      </nav>
+      <div class="sb-foot">
+        <div class="sb-usr">
+          <div class="sb-av"><i class="ti ti-shield-check" style="font-size:16px"></i></div>
+          <div><div class="sb-un">Администратор</div><div class="sb-ur">Полный доступ</div></div>
+          <button class="sb-out" onclick="logout()" title="Выйти"><i class="ti ti-logout" style="font-size:17px"></i></button>
+        </div>
+      </div>
+    </aside>
+    <div class="adm-main">
+      <div class="adm-hdr">
+        <div><div class="adm-ht" id="pgT">Обзор</div><div class="adm-hs" id="pgS">Сводка</div></div>
+        <button class="save-btn" onclick="dlFile()" title="Скачать файл с сохранёнными данными">
+          <i class="ti ti-device-floppy" style="font-size:16px"></i>Сохранить файл
+        </button>
+      </div>
+      <div class="pg" id="pgC"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENT MODAL -->
+<div class="mb" id="cMod" style="display:none">
+  <div class="mx">
+    <div class="mh"><div class="mht" id="cMT">Добавить клиента</div><button class="mc" onclick="ccm()"><i class="ti ti-x"></i></button></div>
+    <div class="mb2">
+      <div class="fr2">
+        <div><label class="fl">Название *</label><input class="fi3" id="fn" placeholder="Myata Lounge"/></div>
+        <div><label class="fl">Система *</label>
+          <div class="tg"><button class="tgo ti2" id="si" onclick="ss('iiko')">iiko</button><button class="tgo" id="sr" onclick="ss('Rosta')">Rosta</button></div>
+        </div>
+      </div>
+      <div class="fsec"></div>
+      <div class="fr2">
+        <div><label class="fl">Руководитель</label><input class="fi3" id="fm" placeholder="Имя Фамилия"/></div>
+        <div><label class="fl">Телефон</label><input class="fi3" id="fp" placeholder="+7 700 000 00 00"/></div>
+      </div>
+      <div class="fr2" style="margin-top:12px">
+        <div><label class="fl">Лицензий</label><input class="fi3" id="fl2" type="number" min="1" placeholder="1"/></div>
+        <div><label class="fl">Статус</label>
+          <div class="tg"><button class="tgo ta" id="sto" onclick="st2('Активен')">Активен</button><button class="tgo" id="stn" onclick="st2('Неактивен')">Неактивен</button></div>
+        </div>
+      </div>
+      <div class="fsec"><div class="fsect"><i class="ti ti-device-desktop" style="font-size:13px"></i>Программа обеспечения</div></div>
+      <div class="fr2">
+        <div><label class="fl">Логин</label><input class="fi3" id="fsl" placeholder="логин"/></div>
+        <div><label class="fl">Пароль</label><div class="iw"><input class="fi3 pf2" id="fsp" type="password" placeholder="пароль"/><button class="ey" onclick="teye('fsp','esp')" tabindex="-1"><i class="ti ti-eye" id="esp"></i></button></div></div>
+      </div>
+      <div class="fsec"><div class="fsect"><i class="ti ti-receipt-2" style="font-size:13px"></i>Веб-касса</div></div>
+      <div class="fr2">
+        <div><label class="fl">Логин</label><input class="fi3" id="fwl" placeholder="логин"/></div>
+        <div><label class="fl">Пароль</label><div class="iw"><input class="fi3 pf2" id="fwp" type="password" placeholder="пароль"/><button class="ey" onclick="teye('fwp','ewp')" tabindex="-1"><i class="ti ti-eye" id="ewp"></i></button></div></div>
+      </div>
+      <div class="fsec"><div class="fsect"><i class="ti ti-file-invoice" style="font-size:13px"></i>ОФД</div></div>
+      <div class="fr2">
+        <div><label class="fl">ИИН</label><input class="fi3" id="foi" placeholder="ИИН"/></div>
+        <div><label class="fl">Пароль</label><div class="iw"><input class="fi3 pf2" id="fop" type="password" placeholder="пароль"/><button class="ey" onclick="teye('fop','eop')" tabindex="-1"><i class="ti ti-eye" id="eop"></i></button></div></div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-s" onclick="ccm()">Отмена</button>
+      <button class="btn btn-p" onclick="svC()"><i class="ti ti-device-floppy" style="font-size:14px"></i>Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="mb" id="cfMod" style="display:none">
+  <div class="cfb">
+    <div class="cfi"><i class="ti ti-trash"></i></div>
+    <div class="cft">Удалить клиента?</div>
+    <div class="cfs" id="cfS">Это действие нельзя отменить.</div>
+    <div class="cfbt">
+      <button class="btn btn-s" onclick="cfc()">Отмена</button>
+      <button class="btn" style="background:#EF4444;color:#fff" onclick="cfd()"><i class="ti ti-trash" style="font-size:13px"></i>Удалить</button>
+    </div>
+  </div>
+</div>
+
+<!-- CRED MODAL -->
+<div class="co" id="crOv" style="display:none" onclick="if(event.target===this)ccr()">
+  <div class="cb">
+    <div class="ch" id="crH">
+      <div><div class="cco" id="crCo"></div><div class="ctt"><i id="crIc" class="ti"></i><span id="crTt"></span></div></div>
+      <button class="cx" onclick="ccr()"><i class="ti ti-x" style="font-size:16px"></i></button>
+    </div>
+    <div class="cbd" id="crBd"></div>
+  </div>
+</div>
+
+<script>
+/* ── DATA ── */
+function loadDB(){
+  try{
+    // 1. Session changes (same tab, not yet saved to file)
+    const ss=sessionStorage.getItem('iba_cls');
+    if(ss){const d=JSON.parse(ss);if(d&&d.length)return d;}
+  }catch(_){}
+  try{
+    // 2. Always load fresh from embedded HTML data
+    const el=document.getElementById('__db__');
+    if(el){const d=JSON.parse(el.textContent);if(d&&d.length)return JSON.parse(JSON.stringify(d));}
+  }catch(_){}
+  return [];
+}
+function loadPW(){
+  try{const ss=sessionStorage.getItem('iba_pw');if(ss)return JSON.parse(ss);}catch(_){}
+  try{const el=document.getElementById('__pw__');if(el)return JSON.parse(el.textContent);}catch(_){}
+  return{user:'iba2023@',admin:'admin_iba2024@'};
+}
+function saveLS(){
+  try{sessionStorage.setItem('iba_cls',JSON.stringify(cls));sessionStorage.setItem('iba_pw',JSON.stringify(pw));}catch(_){}
+}
+
+/* ── DOWNLOAD UPDATED HTML ── */
+function dlFile(){
+  const dbEl=document.getElementById('__db__');
+  const pwEl=document.getElementById('__pw__');
+  if(dbEl)dbEl.textContent=JSON.stringify(cls);
+  if(pwEl)pwEl.textContent=JSON.stringify(pw);
+  const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='crm_clients.html';a.click();
+  URL.revokeObjectURL(url);
+  // After saving to file, clear session so next open reads fresh embedded data
+  sessionStorage.removeItem('iba_cls');
+  sessionStorage.removeItem('iba_pw');
+  setTimeout(()=>{if(dbEl)dbEl.textContent=JSON.stringify(cls);},200);
+}
+
+let cls=loadDB(),pw=loadPW();
+let nid=Math.max(0,...cls.map(c=>c.id))+1;
+let role=null,curPg='overview',editId=null,delId=null,ufil='all',afil='all',crSh={},cpK=null,fSys='iiko',fSt='Активен';
+
+/* ── AUTH ── */
+function teye(inp,ico){const e=document.getElementById(inp),i=document.getElementById(ico);if(e.type==='password'){e.type='text';i.className='ti ti-eye-off';}else{e.type='password';i.className='ti ti-eye';}}
+function doLogin(){
+  const v=document.getElementById('pIn').value,err=document.getElementById('lE'),inp=document.getElementById('pIn');
+  if(v===pw.admin){sessionStorage.setItem('iba_s','admin');showA();}
+  else if(v===pw.user){sessionStorage.setItem('iba_s','user');showU();}
+  else{err.textContent='Неверный пароль';inp.classList.add('er');inp.value='';inp.focus();setTimeout(()=>inp.classList.remove('er'),400);}
+}
+function logout(){sessionStorage.removeItem('iba_s');role=null;['loginScreen','userApp','adminApp'].forEach(id=>document.getElementById(id).style.display=id==='loginScreen'?'flex':'none');document.getElementById('pIn').value='';document.getElementById('lE').textContent='';setTimeout(()=>document.getElementById('pIn').focus(),80);}
+function showA(){role='admin';document.getElementById('loginScreen').style.display='none';document.getElementById('userApp').style.display='none';document.getElementById('adminApp').style.display='block';gp('overview');}
+function showU(){role='user';document.getElementById('loginScreen').style.display='none';document.getElementById('adminApp').style.display='none';document.getElementById('userApp').style.display='block';ruSt();rut();}
+function goUV(){document.getElementById('adminApp').style.display='none';document.getElementById('userApp').style.display='block';ruSt();rut();}
+(function(){
+  // Clear old localStorage data that may conflict with embedded file data
+  try{localStorage.removeItem('iba_cls');localStorage.removeItem('iba_pw');}catch(_){}
+  const s=sessionStorage.getItem('iba_s');
+  if(s==='admin')showA();else if(s==='user')showU();
+  else setTimeout(()=>document.getElementById('pIn').focus(),80);
+})();
+
+/* ── ADMIN PAGES ── */
+function gp(p){
+  curPg=p;
+  ['n0','n1','n2'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.className='sbi'+(['overview','clients','settings'][i]===p?' act':'');});
+  const tt={overview:['Обзор','Сводка по клиентам'],clients:['Клиенты','Управление базой клиентов'],settings:['Настройки','Пароли и безопасность']};
+  const t=tt[p]||[p,''];
+  document.getElementById('pgT').textContent=t[0];document.getElementById('pgS').textContent=t[1];
+  const c=document.getElementById('pgC');
+  if(p==='overview')c.innerHTML=rovr();
+  else if(p==='clients'){c.innerHTML=rcpg();setTimeout(()=>rat(),30);}
+  else if(p==='settings')c.innerHTML=rset();
+}
+
+/* OVERVIEW */
+function rovr(){
+  const ic=cls.filter(c=>c.sys==='iiko').length,rc=cls.filter(c=>c.sys==='Rosta').length;
+  const ac=cls.filter(c=>c.status==='Активен').length,tc=cls.length;
+  const tl=cls.reduce((s,c)=>s+c.lic,0),ip=tc?Math.round(ic/tc*100):0;
+  return`<div class="sg">${[
+    ['ti-users','Всего клиентов',tc,'#E65100','rgba(230,81,0,.1)'],
+    ['ti-check','Активных',ac,'#166534','rgba(22,101,52,.1)'],
+    ['ti-license','Лицензий',tl,'#1565C0','rgba(21,101,192,.1)'],
+    ['ti-brand-databricks','iiko / Rosta',ic+' / '+rc,'#6A1B9A','rgba(106,27,154,.1)'],
+  ].map(([i,l,n,c,b])=>`<div class="sc"><div class="sc-i" style="background:${b};color:${c}"><i class="ti ${i}" style="font-size:20px"></i></div><div class="sc-n" style="color:${c}">${n}</div><div class="sc-l">${l}</div></div>`).join('')}</div>
+  <div class="ov2g">
+    <div class="card" style="padding:18px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:14px;color:#111">Распределение систем</div>
+      ${['iiko','Rosta'].map(s=>{const n=cls.filter(c=>c.sys===s).length,pct=tc?Math.round(n/tc*100):0,col=s==='iiko'?'#E65100':'#1565C0';return`<div class="pr"><div class="pl"><span style="display:flex;align-items:center;gap:5px"><i class="ti ti-circle-filled" style="color:${col};font-size:9px"></i>${s}</span><b>${n} кл. (${pct}%)</b></div><div class="pb"><div class="pf" style="width:${pct}%;background:${col}"></div></div></div>`;}).join('')}
+      <div style="height:12px"></div>
+      <div style="font-size:12px;font-weight:600;margin-bottom:10px;color:#374151">Лицензии по системам</div>
+      ${['iiko','Rosta'].map(s=>{const l=cls.filter(c=>c.sys===s).reduce((a,c)=>a+c.lic,0),pct=tl?Math.round(l/tl*100):0,col=s==='iiko'?'#E65100':'#1565C0';return`<div class="pr"><div class="pl"><span>${s}</span><b>${l} лиц.</b></div><div class="pb"><div class="pf" style="width:${pct}%;background:${col}"></div></div></div>`;}).join('')}
+    </div>
+    <div class="card" style="padding:18px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:14px;color:#111">Клиенты</div>
+      ${cls.map(c=>`<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid #F3F4F6">
+        <div style="width:26px;height:26px;border-radius:6px;background:${c.sys==='iiko'?'rgba(230,81,0,.1)':'rgba(21,101,192,.1)'};display:flex;align-items:center;justify-content:center"><i class="ti ti-building-store" style="font-size:13px;color:${c.sys==='iiko'?'#E65100':'#1565C0'}"></i></div>
+        <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.name}</div><div style="font-size:11px;color:#9CA3AF">${c.sys} · ${c.lic} лиц.</div></div>
+        <span class="${c.status==='Активен'?'son':'sof'}">${c.status}</span>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* CLIENTS PAGE */
+function rcpg(){return`<div class="tbar">
+  <div style="display:flex;align-items:center;gap:7px;flex:1;flex-wrap:wrap">
+    <div class="sw2"><i class="ti ti-search"></i><input class="si2" id="aS" placeholder="Поиск..." oninput="rat()"/></div>
+    <button class="fb fa" id="af0" onclick="asf('all')">Все</button>
+    <button class="fb" id="af1" onclick="asf('iiko')">iiko</button>
+    <button class="fb" id="af2" onclick="asf('rosta')">Rosta</button>
+  </div>
+  <button class="btn btn-p" onclick="oam()"><i class="ti ti-plus" style="font-size:14px"></i>Добавить клиента</button>
+</div>
+<div class="card"><table>
+  <colgroup><col style="width:34px"><col style="width:23%"><col style="width:20%"><col style="width:15%"><col style="width:74px"><col style="width:50px"><col style="width:76px"><col style="width:94px"></colgroup>
+  <thead><tr><th>№</th><th>Клиент</th><th>Руководитель</th><th>Телефон</th><th>Система</th><th>Лиц.</th><th>Статус</th><th>Действия</th></tr></thead>
+  <tbody id="aTb"></tbody>
+</table></div>`;}
+function asf(f){afil=f;['af0','af1','af2'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.className='fb'+(['all','iiko','rosta'][i]===f?[' fa',' fi',' fr'][i]:'');});rat();}
+function rat(){
+  const tb=document.getElementById('aTb');if(!tb)return;
+  const q=(document.getElementById('aS')||{value:''}).value.toLowerCase();
+  const rows=cls.filter(c=>(c.name.toLowerCase().includes(q)||c.mgr.toLowerCase().includes(q))&&(afil==='all'||(afil==='iiko'&&c.sys==='iiko')||(afil==='rosta'&&c.sys==='Rosta')));
+  if(!rows.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:38px;color:#9CA3AF"><i class="ti ti-search-off" style="font-size:28px;display:block;margin:0 auto 7px"></i>Ничего не найдено</td></tr>';return;}
+  tb.innerHTML=rows.map(c=>`<tr>
+    <td style="color:#C4C9D4;font-size:11px">${c.id}</td>
+    <td><div class="cn">${c.name}</div></td>
+    <td><div class="mn">${c.mgr||'—'}</div></td>
+    <td><div class="mp">${c.phone||'—'}</div></td>
+    <td><span class="sb2 ${c.sys==='iiko'?'si':'sr2'}">${c.sys}</span></td>
+    <td style="font-weight:600;text-align:center">${c.lic}</td>
+    <td><span class="${c.status==='Активен'?'son':'sof'}">${c.status}</span></td>
+    <td><div class="abt">
+      <button class="btn btn-s btn-xs" onclick="oem(${c.id})"><i class="ti ti-edit" style="font-size:12px"></i>Изм.</button>
+      <button class="btn btn-d btn-xs" onclick="ocf(${c.id})"><i class="ti ti-trash" style="font-size:12px"></i></button>
+    </div></td>
+  </tr>`).join('');
+}
+
+/* SETTINGS */
+function rset(){return`
+  <div class="setc">
+    <div class="sett"><i class="ti ti-user" style="color:#374151;font-size:15px"></i>Пароль пользователя</div>
+    <div class="sets">Пароль для входа в режим просмотра таблицы</div>
+    <div id="ua"></div>
+    <div class="fr"><label class="fl">Текущий пароль</label><div class="iw"><input class="fi3 pf2" id="uc" type="password" placeholder="••••••"/><button class="ey" onclick="teye('uc','euc')" tabindex="-1"><i class="ti ti-eye" id="euc"></i></button></div></div>
+    <div class="fr"><label class="fl">Новый пароль</label><div class="iw"><input class="fi3 pf2" id="un" type="password" placeholder="••••••"/><button class="ey" onclick="teye('un','eun')" tabindex="-1"><i class="ti ti-eye" id="eun"></i></button></div></div>
+    <div class="fr"><label class="fl">Повтор</label><div class="iw"><input class="fi3 pf2" id="ur" type="password" placeholder="••••••"/><button class="ey" onclick="teye('ur','eur')" tabindex="-1"><i class="ti ti-eye" id="eur"></i></button></div></div>
+    <button class="btn btn-p" onclick="cup()"><i class="ti ti-device-floppy" style="font-size:13px"></i>Сохранить</button>
+  </div>
+  <div class="setc">
+    <div class="sett"><i class="ti ti-shield-check" style="color:#E65100;font-size:15px"></i>Пароль администратора</div>
+    <div class="sets">Пароль для входа в панель управления</div>
+    <div id="aa"></div>
+    <div class="fr"><label class="fl">Текущий пароль</label><div class="iw"><input class="fi3 pf2" id="ac" type="password" placeholder="••••••"/><button class="ey" onclick="teye('ac','eac')" tabindex="-1"><i class="ti ti-eye" id="eac"></i></button></div></div>
+    <div class="fr"><label class="fl">Новый пароль</label><div class="iw"><input class="fi3 pf2" id="an" type="password" placeholder="••••••"/><button class="ey" onclick="teye('an','ean')" tabindex="-1"><i class="ti ti-eye" id="ean"></i></button></div></div>
+    <div class="fr"><label class="fl">Повтор</label><div class="iw"><input class="fi3 pf2" id="ar" type="password" placeholder="••••••"/><button class="ey" onclick="teye('ar','ear')" tabindex="-1"><i class="ti ti-eye" id="ear"></i></button></div></div>
+    <button class="btn btn-p" onclick="cap()"><i class="ti ti-device-floppy" style="font-size:13px"></i>Сохранить</button>
+  </div>`;}
+function sal(id,ok,msg){const el=document.getElementById(id);if(!el)return;el.innerHTML=`<div class="al ${ok?'aok':'aer'}"><i class="ti ${ok?'ti-check':'ti-alert-circle'}" style="font-size:15px"></i>${msg}</div>`;setTimeout(()=>{if(el)el.innerHTML='';},3000);}
+function cup(){const c=document.getElementById('uc').value,n=document.getElementById('un').value,r=document.getElementById('ur').value;if(c!==pw.user){sal('ua',false,'Неверный текущий пароль');return;}if(!n||n.length<4){sal('ua',false,'Пароль слишком короткий');return;}if(n!==r){sal('ua',false,'Пароли не совпадают');return;}pw.user=n;saveLS();['uc','un','ur'].forEach(id=>document.getElementById(id).value='');sal('ua',true,'Пароль пользователя изменён');}
+function cap(){const c=document.getElementById('ac').value,n=document.getElementById('an').value,r=document.getElementById('ar').value;if(c!==pw.admin){sal('aa',false,'Неверный текущий пароль');return;}if(!n||n.length<4){sal('aa',false,'Пароль слишком короткий');return;}if(n!==r){sal('aa',false,'Пароли не совпадают');return;}pw.admin=n;saveLS();['ac','an','ar'].forEach(id=>document.getElementById(id).value='');sal('aa',true,'Пароль администратора изменён');}
+
+/* CRUD */
+function ss(s){fSys=s;document.getElementById('si').className='tgo'+(s==='iiko'?' ti2':'');document.getElementById('sr').className='tgo'+(s==='Rosta'?' tr2':'');}
+function st2(s){fSt=s;document.getElementById('sto').className='tgo'+(s==='Активен'?' ta':'');document.getElementById('stn').className='tgo'+(s==='Неактивен'?' tn':'');}
+function oam(){editId=null;fSys='iiko';fSt='Активен';document.getElementById('cMT').textContent='Добавить клиента';['fn','fm','fp','fsl','fsp','fwl','fwp','foi','fop'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('fl2').value='1';ss('iiko');st2('Активен');document.getElementById('cMod').style.display='flex';setTimeout(()=>document.getElementById('fn').focus(),80);}
+function oem(id){const c=cls.find(x=>x.id===id);if(!c)return;editId=id;fSys=c.sys;fSt=c.status;document.getElementById('cMT').textContent='Редактировать: '+c.name;document.getElementById('fn').value=c.name;document.getElementById('fm').value=c.mgr||'';document.getElementById('fp').value=c.phone||'';document.getElementById('fl2').value=c.lic;document.getElementById('fsl').value=c.sw.l;document.getElementById('fsp').value=c.sw.p;document.getElementById('fwl').value=c.wk.l;document.getElementById('fwp').value=c.wk.p;document.getElementById('foi').value=c.ofd.i;document.getElementById('fop').value=c.ofd.p;ss(c.sys);st2(c.status);document.getElementById('cMod').style.display='flex';}
+function ccm(){document.getElementById('cMod').style.display='none';}
+function svC(){
+  const name=document.getElementById('fn').value.trim();if(!name){document.getElementById('fn').focus();return;}
+  const c={name,mgr:document.getElementById('fm').value.trim(),phone:document.getElementById('fp').value.trim(),sys:fSys,lic:parseInt(document.getElementById('fl2').value)||1,status:fSt,sw:{l:document.getElementById('fsl').value.trim(),p:document.getElementById('fsp').value.trim()},wk:{l:document.getElementById('fwl').value.trim(),p:document.getElementById('fwp').value.trim()},ofd:{i:document.getElementById('foi').value.trim(),p:document.getElementById('fop').value.trim()}};
+  if(editId){const i=cls.findIndex(x=>x.id===editId);if(i>-1)cls[i]={...cls[i],...c};}else{c.id=nid++;cls.push(c);}
+  saveLS();ccm();if(curPg==='clients')gp('clients');else gp('overview');
+}
+function ocf(id){delId=id;const c=cls.find(x=>x.id===id);document.getElementById('cfS').textContent=`Клиент "${c?.name||id}" будет удалён навсегда.`;document.getElementById('cfMod').style.display='flex';}
+function cfc(){document.getElementById('cfMod').style.display='none';delId=null;}
+function cfd(){if(delId===null)return;cls=cls.filter(c=>c.id!==delId);saveLS();cfc();gp('clients');}
+
+/* USER TABLE */
+function ruSt(){document.getElementById('uT').textContent=cls.length;document.getElementById('uI').textContent=cls.filter(c=>c.sys==='iiko').length;document.getElementById('uR').textContent=cls.filter(c=>c.sys==='Rosta').length;}
+function usf(f){ufil=f;['uf0','uf1','uf2'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.className='fb'+(['all','iiko','rosta'][i]===f?[' fa',' fi',' fr'][i]:'');});rut();}
+function rut(){
+  const tb=document.getElementById('uTb');if(!tb)return;
+  const q=(document.getElementById('uSr')||{value:''}).value.toLowerCase();
+  const rows=cls.filter(c=>(c.name.toLowerCase().includes(q)||c.mgr.toLowerCase().includes(q))&&(ufil==='all'||(ufil==='iiko'&&c.sys==='iiko')||(ufil==='rosta'&&c.sys==='Rosta')));
+  if(!rows.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:38px;color:#9CA3AF"><i class="ti ti-search-off" style="font-size:28px;display:block;margin:0 auto 7px"></i>Ничего не найдено</td></tr>';return;}
+  tb.innerHTML=rows.map(c=>`<tr>
+    <td style="font-size:11px;color:#C4C9D4">${c.id}</td>
+    <td><div class="cn">${c.name}</div></td>
+    <td><div class="mn">${c.mgr||'—'}</div><div class="mp">${c.phone||''}</div></td>
+    <td><button class="bb ${c.sys==='iiko'?'bii':'bro'}" onclick="ocr(${c.id},'sw')">${c.sys}</button></td>
+    <td style="font-weight:600;text-align:center">${c.lic}</td>
+    <td><button class="bb bwk" onclick="ocr(${c.id},'wk')"><i class="ti ti-receipt-2" style="font-size:11px;vertical-align:-1px;margin-right:3px"></i>Открыть</button></td>
+    <td><button class="bb bod" onclick="ocr(${c.id},'ofd')"><i class="ti ti-file-invoice" style="font-size:11px;vertical-align:-1px;margin-right:3px"></i>Открыть</button></td>
+    <td><span class="${c.status==='Активен'?'son':'sof'}">${c.status}</span></td>
+  </tr>`).join('');
+}
+
+/* CRED MODAL */
+function ocr(id,sec){
+  const c=cls.find(x=>x.id===id);if(!c)return;crSh={};cpK=null;
+  const cfg={sw:{tt:'Программа обеспечения',ic:'ti-device-desktop',col:c.sys==='iiko'?'#E65100':'#1565C0',fs:[{k:'l',lb:'Логин',v:c.sw.l,s:false},{k:'p',lb:'Пароль',v:c.sw.p,s:true}]},wk:{tt:'Веб-касса',ic:'ti-receipt-2',col:'#6A1B9A',fs:[{k:'l',lb:'Логин',v:c.wk.l,s:false},{k:'p',lb:'Пароль',v:c.wk.p,s:true}]},ofd:{tt:'ОФД',ic:'ti-file-invoice',col:'#00695C',fs:[{k:'i',lb:'ИИН',v:c.ofd.i,s:false},{k:'p',lb:'Пароль',v:c.ofd.p,s:true}]}};
+  const s=cfg[sec];
+  document.getElementById('crH').style.background=s.col;document.getElementById('crCo').textContent=c.name;document.getElementById('crTt').textContent=s.tt+(sec==='sw'?' — '+c.sys:'');document.getElementById('crIc').className='ti '+s.ic;
+  document.getElementById('crBd').innerHTML=s.fs.map(f=>{const k=`${id}_${sec}_${f.k}`;return`<div class="fb2"><div class="fl2">${f.lb}</div><div class="fr3"><code class="fv" id="cv_${k}">••••••••••</code>${f.s?`<button class="fe" onclick="crt('${k}','${f.v.replace(/'/g,"\'")}')"><i class="ti ti-eye" id="ce_${k}"></i></button>`:''}<button class="cpb" id="ccb_${k}" onclick="ccp('${k}','${f.v.replace(/'/g,"\'")}')""><i class="ti ti-copy" style="font-size:12px"></i>Копировать</button></div></div>`;}).join('')+`<div class="cft2"><button class="cl2" onclick="ccr()">Закрыть</button></div>`;
+  s.fs.forEach(f=>{if(!f.s)document.getElementById('cv_'+`${id}_${sec}_${f.k}`).textContent=f.v;});
+  document.getElementById('crOv').style.display='flex';
+}
+function crt(k,v){crSh[k]=!crSh[k];document.getElementById('cv_'+k).textContent=crSh[k]?v:'••••••••••';document.getElementById('ce_'+k).className='ti '+(crSh[k]?'ti-eye-off':'ti-eye');}
+function ccp(k,v){try{navigator.clipboard.writeText(v);}catch(_){}const b=document.getElementById('ccb_'+k);if(b){b.className='cpb ok';b.innerHTML='<i class="ti ti-check" style="font-size:12px"></i>Скопировано';}if(cpK&&cpK!==k){const o=document.getElementById('ccb_'+cpK);if(o){o.className='cpb';o.innerHTML='<i class="ti ti-copy" style="font-size:12px"></i>Копировать';}}cpK=k;setTimeout(()=>{if(cpK===k){const b=document.getElementById('ccb_'+k);if(b){b.className='cpb';b.innerHTML='<i class="ti ti-copy" style="font-size:12px"></i>Копировать';}cpK=null;}},1800);}
+function ccr(){document.getElementById('crOv').style.display='none';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ccr();ccm();cfc();}});
+</script>
+</body>
+</html>
